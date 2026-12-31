@@ -8,7 +8,7 @@ case "$old" in "$day"-*) n=$((10#${old##*-} + 1));; esac
 new=$(printf '%s-%02d' "$day" "$n")
 sed -i "s/$old/$new/g" index.html
 printf '%s' "$new" > build.txt
-[ "$(grep -c "$new" index.html)" = 4 ] || { echo "Build number missing from index.html"; exit 1; }
+[ "$(grep -c "$new" index.html)" = 5 ] || { echo "Build number missing from index.html"; exit 1; }
 git add -A
 git commit -qm "$1
 

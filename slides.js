@@ -27,9 +27,10 @@ const ICONS = {
 };
 
 const COLOURS = { white: 'White', sun: 'Yellow', violet: 'Blue', coral: 'Red', mint: 'Aqua' };
+const ROTATE = ['white', 'mint', 'violet'];
 const TILE = {
-  white: ['#1D62B5', '#FFFFFF'], sun: ['#1D62B5', '#FFFFFF'], violet: ['#FFD23F', '#0B2F4A'],
-  coral: ['#FFD23F', '#0B2F4A'], mint: ['#0B2F4A', '#FFD23F']
+  white: ['#1D62B5', '#FFFFFF'], sun: ['#1D62B5', '#FFFFFF'], violet: ['#FFFFFF', '#1D62B5'],
+  coral: ['#FFFFFF', '#C93A50'], mint: ['#0B2F4A', '#FFFFFF']
 };
 const THEMES = {
   dark: ['Aqua Splash', '#5DB9C2'], deep: ['Deep water', '#87CED2'], lav: ['Soft aqua', '#A6DDE0'], mintbg: ['Shallow end', '#BDEBE7'],
@@ -46,25 +47,15 @@ const svgIcon = (key, size, stroke) =>
 const tile = (key, colour, box = 84, glyph = 46) =>
   `<div class="ico" style="width:${box}px;height:${box}px;background:${colour[0]}">${svgIcon(key, glyph, colour[1])}</div>`;
 
-const POOL = { aqua: '#87CED2', ink: '#0B2F4A', blue: '#1D62B5', red: '#E8405A', sun: '#FFD23F' };
-function ripple(x, y, radii, stroke, opacity, dots) {
-  return `<g transform="translate(${x} ${y})"><g fill="none" stroke="${stroke}" stroke-width="3" opacity="${opacity}">${radii.map(r => `<circle r="${r}"/>`).join('')}<circle class="pulse" r="${radii[radii.length - 1]}"/></g>${dots.map(([ring, size, colour, secs, start]) => `<g transform="rotate(${start})"><g class="orbit" style="animation-duration:${secs}s"><circle cx="${radii[ring]}" r="${size}" fill="${colour}"/></g></g>`).join('')}</g>`;
-}
+const POOL = { aqua: '#87CED2', ink: '#0B2F4A', blue: '#1D62B5' };
 function wave(y, amp, fill, opacity, cls) {
   let d = `M-960 ${y} q120 ${-amp} 240 0`;
   for (let x = -720; x < 2640; x += 240) d += ' t240 0';
   return `<path class="${cls}" d="${d} V1090 H-960Z" fill="${fill}" opacity="${opacity}"/>`;
 }
 function art(theme, type) {
-  const deep = theme === 'deep', tint = deep ? POOL.aqua : THEMES[theme][1], line = deep ? '#FFFFFF' : POOL.blue, faint = deep ? .16 : .2;
-  const roomy = type === 'question' || type === 'intro', cover = type === 'cover', top = cover ? 944 : 1000;
-  const shapes = cover ? ripple(905, 800, [58, 108, 160], line, .28, [[0, 13, POOL.red, 16, 200], [1, 19, POOL.sun, 26, 300], [2, 11, POOL.blue, 38, 60]])
-    : roomy ? `<circle cx="1640" cy="1000" r="120" fill="${POOL.sun}"/>` + ripple(1640, 1000, [190, 270, 360], line, faint, [[0, 13, POOL.red, 24, 210], [1, 17, POOL.aqua, 36, 250], [2, 10, deep ? '#FFFFFF' : POOL.blue, 52, 290]])
-      : ripple(1812, 290, [64, 116, 176], line, faint, [[0, 12, POOL.red, 18, 120], [1, 16, POOL.sun, 28, 220], [2, 9, POOL.blue, 42, 160]]);
-  return `<svg class="art" aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080">
-<circle cx="1900" cy="40" r="420" fill="${deep ? POOL.aqua : '#FFFFFF'}" opacity="${deep ? .07 : .4}"/><circle cx="-40" cy="1000" r="330" fill="${tint}" opacity="${deep ? .08 : .28}"/>
-${shapes}
-${wave(top - 14, 44, tint, deep ? .18 : .5, 'wv slow')}${wave(top + 12, 38, POOL.aqua, deep ? .35 : .75, 'wv')}${wave(top + 42, 30, '#5DB9C2', deep ? .5 : .55, 'wv slow')}</svg>`;
+  const deep = theme === 'deep', top = type === 'cover' ? 962 : 1022;
+  return `<svg class="art" aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080">${wave(top, 40, POOL.aqua, deep ? .22 : .4, 'wv slow')}${wave(top + 22, 32, deep ? POOL.aqua : '#5DB9C2', deep ? .3 : .5, 'wv')}</svg>`;
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -100,21 +91,21 @@ const TYPES = {
     ]
   },
   cards: {
-    name: 'Cards', theme: 'skybg',
+    name: 'Cards', theme: 'lav',
     ai: 'heading plus 1 to 6 cards, and an optional banner. The default choice for updates, plans, takeaways, ideas and steps',
     fields: [F.eyebrow, F.h, F.a, F.lead,
       { k: 'cards', t: 'list', l: 'Cards', one: 'card', max: 6, item: [{ k: 'tag', l: 'Label' }, { k: 'h', l: 'Main point' }, { k: 't', l: 'Detail', t: 'area' }, { k: 'i', l: 'Icon', t: 'icon' }, { k: 'c', l: 'Colour', t: 'colour' }] },
       F.bl, F.bm, F.bs, { k: 'big', t: 'check', l: 'Extra large heading' }]
   },
   stats: {
-    name: 'Numbers', theme: 'mintbg',
+    name: 'Numbers', theme: 'lav',
     ai: '1 to 3 big numbers with an explanation each, and a so what banner. Only when the notes contain numbers',
     fields: [F.eyebrow, F.h, F.a,
       { k: 'cards', t: 'list', l: 'Numbers', one: 'number', max: 3, item: [{ k: 'tag', l: 'Label' }, { k: 'n', l: 'Number' }, { k: 't', l: 'What it means (*stars* highlight a word)', t: 'area' }, { k: 'p', l: 'Progress bar %, blank for none', t: 'number' }, { k: 'i', l: 'Icon', t: 'icon' }, { k: 'c', l: 'Colour', t: 'colour' }] },
       F.bl, F.bm, F.bs]
   },
   diary: {
-    name: 'What’s on', theme: 'sunbg',
+    name: 'What’s on', theme: 'lav',
     ai: 'up to 4 diary items for the week, each with who it is for, day and time, event and one line of detail',
     fields: [F.eyebrow, F.h, F.a,
       { k: 'cards', t: 'list', l: 'Diary items', one: 'item', max: 4, item: [{ k: 'tag', l: 'Who' }, { k: 'when', l: 'Day and time' }, { k: 'h', l: 'Event' }, { k: 't', l: 'Detail', t: 'area' }, { k: 'i', l: 'Icon', t: 'icon' }, { k: 'c', l: 'Colour', t: 'colour' }] }]
@@ -135,7 +126,7 @@ const TYPES = {
     fields: [F.eyebrow, F.h, F.a, { k: 'words', l: 'Words, one per line (up to 15)', t: 'area', rows: 8 }, { k: 'secs', l: 'Timer in seconds, blank for none', t: 'number' }]
   },
   recall: {
-    name: 'Send on the countdown', theme: 'mintbg',
+    name: 'Send on the countdown', theme: 'lav',
     ai: 'two instruction cards, then a 3, 2, 1, SEND countdown for a Teams chat game',
     fields: [F.eyebrow, F.h, F.a,
       { k: 'cards', t: 'list', l: 'Cards', one: 'card', max: 3, item: [{ k: 'tag', l: 'Label' }, { k: 'h', l: 'Main point' }, { k: 't', l: 'Detail', t: 'area' }, { k: 'i', l: 'Icon', t: 'icon' }, { k: 'c', l: 'Colour', t: 'colour' }] }]
@@ -151,22 +142,22 @@ const AGENDA_FIELDS = [{ k: 'ak', l: 'Agenda label', ph: 'Blank keeps it off the
 const card = (tag, h, t, i, c, more) => Object.assign({ tag, h, t, i, c }, more);
 const PRESETS = [
   { id: 'cover', name: 'Cover', note: 'Week, date and agenda', type: 'cover', d: { auto: true, tick: 'one pod, one huddle\nUNSW + MBS\nPod C' } },
-  { id: 'game-intro', name: 'Game intro', note: 'Name the game, three steps', type: 'cards', theme: 'dark', d: { eyebrow: 'MONDAY GAME', big: true, ak: 'Monday game', ai: 'brain', cards: [card('STEP 01', 'Chat ready.', 'Have the Teams chat open. No typing until I say.', 'chat', 'white'), card('STEP 02', '', '', 'eye', 'sun'), card('STEP 03', 'Send on the countdown.', '', 'send', 'coral')] } },
+  { id: 'game-intro', name: 'Game intro', note: 'Name the game, three steps', type: 'cards', theme: 'dark', d: { eyebrow: 'Monday game', big: true, ak: 'Monday game', ai: 'brain', cards: [card('Step 1', 'Chat ready.', 'Have the Teams chat open. No typing until I say.', 'chat', 'white'), card('Step 2', '', '', 'eye', 'mint'), card('Step 3', 'Send on the countdown.', '', 'send', 'violet')] } },
   { id: 'game-board', name: 'Game board', note: 'Up to 15 words and a timer', type: 'board', d: { h: 'Remember', a: 'these.', secs: 15, words: '' } },
-  { id: 'game-recall', name: 'Send on the countdown', note: '3, 2, 1, SEND!', type: 'recall', d: { eyebrow: 'RECALL TIME', h: 'What', a: 'stuck?', cards: [card('STEP 01', 'Type them in.', 'Don’t hit send yet!', 'chat', 'white'), card('STEP 02', 'Send on the countdown.', 'Everyone hits send together.', 'send', 'violet')] } },
-  { id: 'takeaway', name: 'Takeaway', note: 'Link the game to our work', type: 'cards', theme: 'sunbg', d: { eyebrow: 'THE TAKEAWAY', ak: 'The takeaway', ai: 'repeat', bl: 'THE ONE LINER', cards: [card('WHAT THE RESEARCH SAYS', '', '', 'brain', 'white'), card('WHAT IT MEANS FOR STUDENTS', '', '', 'study', 'violet'), card('WHY IT MATTERS RIGHT NOW', '', '', 'hourglass', 'mint')] } },
-  { id: 'debrief', name: 'Debrief question', note: 'One open question', type: 'question', d: { eyebrow: 'THE DEBRIEF' } },
-  { id: 'ideas', name: 'Ideas', note: 'Five short examples', type: 'cards', theme: 'lav', d: { cards: [card('IDEA 01', '', '', 'alarm', 'white'), card('IDEA 02', '', '', 'note', 'sun'), card('IDEA 03', '', '', 'pencil', 'violet'), card('IDEA 04', '', '', 'people', 'coral'), card('IDEA 05', '', '', 'book', 'mint')] } },
-  { id: 'insights-intro', name: 'Insights divider', note: 'Opens the numbers', type: 'intro', d: { eyebrow: 'INSIGHTS · UNSW + MBS', h: 'Let’s look at', a: 'the numbers.', i: 'chart', ak: 'Insights · UNSW + MBS', at: 'What the numbers say', ai: 'chart' } },
-  { id: 'insight-two', name: 'Two numbers', note: 'Two big numbers and a so what', type: 'stats', theme: 'skybg', d: { eyebrow: 'INSIGHTS', bl: 'SO WHAT', cards: [{ tag: '', n: '', t: '', i: 'question', c: 'white' }, { tag: '', n: '', t: '', i: 'phone', c: 'violet' }] } },
-  { id: 'insight-three', name: 'Three numbers', note: 'Three big numbers and a so what', type: 'stats', d: { eyebrow: 'INSIGHTS', bl: 'SO WHAT', cards: [{ tag: '', n: '', t: '', i: 'sun', c: 'white' }, { tag: '', n: '', t: '', i: 'chat', c: 'violet' }, { tag: '', n: '', t: '', i: 'phone', c: 'coral' }] } },
-  { id: 'whats-on', name: 'What’s on', note: 'Up to four diary items', type: 'diary', d: { eyebrow: 'DIARY', h: 'What’s on', a: 'this week.', ak: 'Diary', at: 'What’s on this week', ai: 'calendar', cards: [card('', '', '', 'gift', 'coral', { when: '' }), card('', '', '', 'people', 'white', { when: '' }), card('', '', '', 'rocket', 'violet', { when: '' }), card('AUTO COMMS', '', '', 'mail', 'mint', { when: '' })] } },
-  { id: 'poa-unsw', name: 'Plan of attack: UNSW', note: 'Focus, who and how', type: 'cards', theme: 'skybg', d: { eyebrow: 'PLAN OF ATTACK · UNSW', h: 'Plan of attack:', a: 'UNSW.', ak: 'Plan of attack', at: 'UNSW', ai: 'target', bl: 'THE GOAL', cards: [card('THIS WEEK’S FOCUS', '', '', 'target', 'white'), card('WHO WE’RE CALLING', '', '', 'people', 'sun'), card('HOW WE’LL DO IT', '', '', 'phone', 'violet')] } },
-  { id: 'poa-mbs', name: 'Plan of attack: MBS', note: 'Focus, who and how', type: 'cards', theme: 'peach', d: { eyebrow: 'PLAN OF ATTACK · MBS', h: 'Plan of attack:', a: 'MBS.', ak: 'Plan of attack', at: 'MBS', ai: 'target', bl: 'THE GOAL', cards: [card('THIS WEEK’S FOCUS', '', '', 'target', 'white'), card('WHO WE’RE CALLING', '', '', 'people', 'sun'), card('HOW WE’LL DO IT', '', '', 'phone', 'violet')] } },
-  { id: 'carms', name: 'Over to Carms', note: 'Hand over to someone', type: 'intro', d: { eyebrow: 'OVER TO CARMS', h: 'Updates', a: 'from Carms.', i: 'megaphone', ak: 'Over to Carms', at: 'Updates from Carms', ai: 'megaphone' } },
-  { id: 'update', name: 'Update', note: 'What’s changing and next step', type: 'cards', theme: 'skybg', d: { eyebrow: 'UPDATE', ak: 'Update', ai: 'book', bl: 'NEXT STEP', cards: [card('WHAT’S CHANGING', '', '', 'study', 'white'), card('WHERE IT’S AT', '', '', 'hourglass', 'sun'), card('IF STUDENTS ASK', '', '', 'doc', 'violet')] } },
-  { id: 'blank', name: 'Blank cards', note: 'Any heading and cards', type: 'cards', theme: 'lav', notMaster: true, d: { cards: [card('', '', '', 'note', 'white'), card('', '', '', 'people', 'sun'), card('', '', '', 'target', 'violet')] } },
-  { id: 'qanda', name: 'Q&A', note: 'Open floor and prompts', type: 'qanda', d: { eyebrow: 'THE FLOOR IS OPEN', ak: 'The floor is open', at: 'Q&A', ai: 'question', prompts: '' } }
+  { id: 'game-recall', name: 'Send on the countdown', note: '3, 2, 1, SEND!', type: 'recall', d: { eyebrow: 'Recall time', h: 'What', a: 'stuck?', cards: [card('Step 1', 'Type them in.', 'Don’t hit send yet!', 'chat', 'white'), card('Step 2', 'Send on the countdown.', 'Everyone hits send together.', 'send', 'violet')] } },
+  { id: 'takeaway', name: 'Takeaway', note: 'Link the game to our work', type: 'cards', theme: 'lav', d: { eyebrow: 'The takeaway', ak: 'The takeaway', ai: 'repeat', bl: 'The one liner', cards: [card('What the research says', '', '', 'brain', 'white'), card('What it means for students', '', '', 'study', 'violet'), card('Why it matters right now', '', '', 'hourglass', 'mint')] } },
+  { id: 'debrief', name: 'Debrief question', note: 'One open question', type: 'question', d: { eyebrow: 'The debrief' } },
+  { id: 'ideas', name: 'Ideas', note: 'Five short examples', type: 'cards', theme: 'lav', d: { cards: [card('Idea 1', '', '', 'alarm', 'white'), card('Idea 2', '', '', 'note', 'mint'), card('Idea 3', '', '', 'pencil', 'violet'), card('Idea 4', '', '', 'people', 'white'), card('Idea 5', '', '', 'book', 'mint')] } },
+  { id: 'insights-intro', name: 'Insights divider', note: 'Opens the numbers', type: 'intro', d: { eyebrow: 'Insights for UNSW and MBS', h: 'Let’s look at', a: 'the numbers.', i: 'chart', ak: 'Insights', at: 'What the numbers say', ai: 'chart' } },
+  { id: 'insight-two', name: 'Two numbers', note: 'Two big numbers and a so what', type: 'stats', theme: 'lav', d: { eyebrow: 'Insights', bl: 'So what', cards: [{ tag: '', n: '', t: '', i: 'question', c: 'white' }, { tag: '', n: '', t: '', i: 'phone', c: 'violet' }] } },
+  { id: 'insight-three', name: 'Three numbers', note: 'Three big numbers and a so what', type: 'stats', d: { eyebrow: 'Insights', bl: 'So what', cards: [{ tag: '', n: '', t: '', i: 'sun', c: 'white' }, { tag: '', n: '', t: '', i: 'chat', c: 'violet' }, { tag: '', n: '', t: '', i: 'phone', c: 'mint' }] } },
+  { id: 'whats-on', name: 'What’s on', note: 'Up to four diary items', type: 'diary', d: { eyebrow: 'Diary', h: 'What’s on', a: 'this week.', ak: 'Diary', at: 'What’s on this week', ai: 'calendar', cards: [card('', '', '', 'gift', 'violet', { when: '' }), card('', '', '', 'people', 'white', { when: '' }), card('', '', '', 'rocket', 'mint', { when: '' }), card('Auto comms', '', '', 'mail', 'white', { when: '' })] } },
+  { id: 'poa-unsw', name: 'Plan of attack: UNSW', note: 'Focus, who and how', type: 'cards', theme: 'lav', d: { eyebrow: 'UNSW', h: 'Plan of attack', a: 'for UNSW.', ak: 'Plan of attack', at: 'UNSW', ai: 'target', bl: 'The goal', cards: [card('This week’s focus', '', '', 'target', 'white'), card('Who we’re calling', '', '', 'people', 'mint'), card('How we’ll do it', '', '', 'phone', 'violet')] } },
+  { id: 'poa-mbs', name: 'Plan of attack: MBS', note: 'Focus, who and how', type: 'cards', theme: 'lav', d: { eyebrow: 'MBS', h: 'Plan of attack', a: 'for MBS.', ak: 'Plan of attack', at: 'MBS', ai: 'target', bl: 'The goal', cards: [card('This week’s focus', '', '', 'target', 'white'), card('Who we’re calling', '', '', 'people', 'mint'), card('How we’ll do it', '', '', 'phone', 'violet')] } },
+  { id: 'carms', name: 'Over to Carms', note: 'Hand over to someone', type: 'intro', d: { eyebrow: 'Over to Carms', h: 'Updates', a: 'from Carms.', i: 'megaphone', ak: 'Over to Carms', at: 'Updates from Carms', ai: 'megaphone' } },
+  { id: 'update', name: 'Update', note: 'What’s changing and next step', type: 'cards', theme: 'lav', d: { eyebrow: 'Update', ak: 'Update', ai: 'book', bl: 'Next step', cards: [card('What’s changing', '', '', 'study', 'white'), card('Where it’s at', '', '', 'hourglass', 'mint'), card('If students ask', '', '', 'doc', 'violet')] } },
+  { id: 'blank', name: 'Blank cards', note: 'Any heading and cards', type: 'cards', theme: 'lav', notMaster: true, d: { cards: [card('', '', '', 'note', 'white'), card('', '', '', 'people', 'mint'), card('', '', '', 'target', 'violet')] } },
+  { id: 'qanda', name: 'Q&A', note: 'Open floor and prompts', type: 'qanda', d: { eyebrow: 'The floor is open', ak: 'The floor is open', at: 'Q&A', ai: 'question', prompts: '' } }
 ];
 const presetTheme = p => p.theme || TYPES[p.type].theme;
 
@@ -197,11 +188,11 @@ function slideHTML(slide, ctx) {
     const h = f('h', d.h, 'Heading'), a = f('a', d.a, 'highlight');
     return h || a ? `<h2 class="fx d1 ${cls}">${h}${h && a ? ' ' : ''}${a ? `<span class="acc">${a}</span>` : ''}</h2>` : '';
   };
-  const eyebrow = wrap('p', 'eyebrow fx d0', f('eyebrow', d.eyebrow, 'SMALL LABEL'));
+  const eyebrow = wrap('p', 'eyebrow fx d0', f('eyebrow', d.eyebrow, 'Small label'));
   const filled = c => ['tag', 'h', 't', 'n', 'when'].some(k => String(c[k] == null ? '' : c[k]).trim());
   const shown = keep => list(d.cards).map((c, i) => [c, i]).filter(([c]) => edit || keep(c));
   const banner = () => {
-    const m = f('bm', d.bm, 'Banner text'), s = f('bs', d.bs, 'highlight'), l = f('bl', d.bl, 'LABEL');
+    const m = f('bm', d.bm, 'Banner text'), s = f('bs', d.bs, 'highlight'), l = f('bl', d.bl, 'Label');
     if (!edit && !m && !s) return '';
     if (edit && !d.bl && !d.bm && !d.bs) return '';
     return `<div class="banner fx d6">${wrap('p', 'bl', l)}<p class="bm">${m} ${s ? `<span>${s}</span>` : ''}</p></div>`;
@@ -216,17 +207,17 @@ function slideHTML(slide, ctx) {
   let body = '';
   if (type === 'cover') {
     const words = week.split(/\s+/);
-    const w = d.w || (words.length > 1 ? words.slice(0, -1).join(' ') : ''), n = d.n || words[words.length - 1] + '!';
+    const w = d.w || (words.length > 1 ? words.slice(0, -1).join(' ') : ''), n = d.n || words[words.length - 1];
     const rows = d.auto ? agendaFrom(ctx.slides || []) : list(d.rows).filter(r => edit || r.k || r.t);
-    const rc = [['#1D62B5', '#FFFFFF'], ['#E8405A', '#FFFFFF'], ['#FFD23F', '#0B2F4A'], ['#87CED2', '#0B2F4A']];
+    const rc = [['#1D62B5', '#FFFFFF'], ['#87CED2', '#0B2F4A'], ['#0B2F4A', '#FFFFFF'], ['#D3EFF0', '#0B2F4A']];
     const phrases = ['Kick Off Huddle', week, date].concat(String(d.tick || '').split('\n')).map(x => x.trim()).filter(Boolean);
     let half = phrases.slice();
     while (half.join('').length < 110 || half.length % 2) half = half.concat(phrases);
-    const tk = `<div class="tk">${half.map((p, i) => `<p class="${i % 2 ? 'l' : ''}">${i % 2 ? '' : '★ '}${esc(p)}</p>`).join('')}</div>`;
-    body = `<p class="eyebrow fx d0">WEEKLY KICK OFF HUDDLE</p>
+    const tk = `<div class="tk">${half.map((p, i) => `<p class="${i % 2 ? 'l' : ''}">${''}${esc(p)}</p>`).join('')}</div>`;
+    body = `<p class="eyebrow fx d0">Weekly kick off huddle</p>
 <h1 class="cover-title fx d1">${w ? `<span class="w fitw"><x-f data-f="w">${esc(w)}</x-f></span><br>` : ''}<span class="n fitw"><x-f data-f="n">${esc(n)}</x-f></span></h1>
-<div class="meta fx d4"><div><p class="k">DATE</p><p class="v">${esc(date || 'Set a date')}</p></div><div><p class="k">POD</p><p class="v sunc">C</p></div></div>
-<div class="agenda compact fx d2"><div class="ag-head"><div class="ag-badge">${tile('rocket', ['#E8405A', '#FFFFFF'], 72, 42)}</div><p class="ag-h">On today’s huddle</p></div>${rows.map((r, i) =>
+<div class="meta fx d4"><div><p class="k">Date</p><p class="v">${esc(date || '[Date]')}</p></div><div><p class="k">Pod</p><p class="v sunc">C</p></div></div>
+<div class="agenda compact fx d2"><div class="ag-head"><div class="ag-badge">${tile('rocket', ['#87CED2', '#0B2F4A'], 72, 42)}</div><p class="ag-h">On today’s huddle</p></div>${rows.map((r, i) =>
       `<div class="ag-row r${Math.min(i + 1, 7)}">${tile(r.i, rc[i % 4], 54, 30)}<div>${d.auto ? wrap('p', 'ag-k', esc(r.k)) + wrap('p', 'ag-t', esc(r.t || '')) : wrap('p', 'ag-k', f(`rows.${i}.k`, r.k, 'Label')) + wrap('p', 'ag-t', f(`rows.${i}.t`, r.t, 'Title'))}</div><p class="ag-n">${String(i + 1).padStart(2, '0')}</p></div>`).join('')}</div>
 <div class="ticker"><div class="ticker-track">${tk}${tk}</div></div>`;
   } else if (type === 'cards' || type === 'recall') {
@@ -234,37 +225,37 @@ function slideHTML(slide, ctx) {
     const hasBanner = !!banner();
     const big = !hasBanner && !many;
     const html = cs.map(([c, i], n) => cardOpen(c, n, '', many ? 'style="flex:0 0 calc(33.333% - 19px)"' : '')
-      + `<div class="ch">${icon(c)}${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'LABEL'))}</div>${wrap('h3', '', f(`cards.${i}.h`, c.h, 'Main point'))}${many && !c.t ? '' : wrap('p', 'cb', f(`cards.${i}.t`, c.t, 'Detail'))}</div>`).join('');
+      + `<div class="ch">${icon(c)}${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'Label'))}</div>${wrap('h3', '', f(`cards.${i}.h`, c.h, 'Main point'))}${many && !c.t ? '' : wrap('p', 'cb', f(`cards.${i}.t`, c.t, 'Detail'))}</div>`).join('');
     body = eyebrow + heading(d.big ? 'big' : '') + (d.lead ? `<p class="lead fx d2">${f('lead', d.lead)}</p>` : '')
       + `<div class="body"><div class="fit"><div class="cards ${big ? 'big' : ''} ${many ? 'wrap' : ''} ${cs.length === 4 ? 'four' : ''}">${html}</div>${type === 'recall' ? '<div class="countdown"><p class="fragment cd">3</p><p class="fragment cd">2</p><p class="fragment cd">1</p><p class="fragment cd go">SEND!</p></div>' : banner()}</div></div>`;
   } else if (type === 'stats') {
     const html = shown(useful).map(([c, i], n) => {
       const p = parseFloat(c.p);
-      return cardOpen(c, n, 'stat') + `<div class="ch">${icon(c)}${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'LABEL'))}</div><div class="nums"><p class="num fitw">${f(`cards.${i}.n`, c.n, '000')}</p></div>${wrap('p', 'sl', f(`cards.${i}.t`, c.t, 'What the number means'))}${p >= 0 ? `<div class="meter"><div style="width:${Math.min(p, 100)}%"></div></div>` : ''}</div>`;
+      return cardOpen(c, n, 'stat') + `<div class="ch">${icon(c)}${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'Label'))}</div><div class="nums"><p class="num fitw">${f(`cards.${i}.n`, c.n, '000')}</p></div>${wrap('p', 'sl', f(`cards.${i}.t`, c.t, 'What the number means'))}${p >= 0 ? `<div class="meter"><div style="width:${Math.min(p, 100)}%"></div></div>` : ''}</div>`;
     }).join('');
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="cards">${html}</div>${banner()}</div></div>`;
   } else if (type === 'diary') {
     const cs = shown(useful);
-    const html = cs.map(([c, i], n) => cardOpen(c, n) + `<div class="ch">${icon(c)}<div>${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'WHO'))}${wrap('p', 'when', f(`cards.${i}.when`, c.when, 'DAY · TIME'))}</div></div>${wrap('h3', '', f(`cards.${i}.h`, c.h, 'Event'))}${wrap('p', 'cb', f(`cards.${i}.t`, c.t, 'One line of detail'))}</div>`).join('');
+    const html = cs.map(([c, i], n) => cardOpen(c, n) + `<div class="ch">${icon(c)}<div>${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'Who'))}${wrap('p', 'when', f(`cards.${i}.when`, c.when, 'Day, time'))}</div></div>${wrap('h3', '', f(`cards.${i}.h`, c.h, 'Event'))}${wrap('p', 'cb', f(`cards.${i}.t`, c.t, 'One line of detail'))}</div>`).join('');
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="cards big ${cs.length === 4 ? 'four' : ''}">${html}</div></div></div>`;
   } else if (type === 'intro') {
-    body = `<div class="body"><div class="fit"><div class="intro fx d1">${tile(d.i, d.i === 'chart' ? ['#FFD23F', '#0B2F4A'] : ['#E8405A', '#FFFFFF'], 180, 110)}<div>${wrap('p', 'eyebrow', f('eyebrow', d.eyebrow, 'SMALL LABEL'))}${heading('big')}</div></div></div></div>`;
+    body = `<div class="body"><div class="fit"><div class="intro fx d1">${tile(d.i, ['#87CED2', '#0B2F4A'], 180, 110)}<div>${wrap('p', 'eyebrow', f('eyebrow', d.eyebrow, 'Small label'))}${heading('big')}</div></div></div></div>`;
   } else if (type === 'question') {
     const q = f('h', d.h, 'Open question for the room'), a = f('a', d.a, 'highlighted ending?');
-    body = eyebrow + `<div class="body"><div class="fit"><div class="qwrap fx d1">${tile('question', ['#E8405A', '#FFFFFF'], 150, 90)}<h2 class="q">${q} ${a ? `<span class="acc">${a}</span>` : ''}</h2></div></div></div>`;
+    body = eyebrow + `<div class="body"><div class="fit"><div class="qwrap fx d1">${tile('question', ['#87CED2', '#0B2F4A'], 150, 90)}<h2 class="q">${q} ${a ? `<span class="acc">${a}</span>` : ''}</h2></div></div></div>`;
   } else if (type === 'board') {
     let ws = String(d.words || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 15);
     if (!ws.length && edit) ws = Array.from({ length: 15 }, (_, i) => `[Word ${i + 1}]`);
     const secs = Math.min(Math.max(parseInt(d.secs, 10) || 0, 0), 600);
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="words fx d2">${ws.map(w => `<p class="word"><x-f class="fitw" data-f="words">${esc(w)}</x-f></p>`).join('')}</div></div></div>`
-      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} SECONDS</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div><div class="racer" style="animation-duration:${secs}s"></div></div></div>` : '');
+      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} seconds</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div><div class="racer" style="animation-duration:${secs}s"></div></div></div>` : '');
   } else if (type === 'qanda') {
     let ps = String(d.prompts || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 4);
     if (!ps.length && edit) ps = ['[Prompt one?]', '[Prompt two?]', '[Prompt three?]', '[Prompt four?]'];
-    body = eyebrow + `<div class="body"><div class="fit"><div class="qa fx d1"><p class="qa-big">Q<span>&amp;</span>A</p>${tile('chat', ['#FFD23F', '#0B2F4A'], 150, 90)}</div>${ps.length ? `<div class="prompts fx d2">${ps.map(p => `<p><x-f data-f="prompts">“${esc(p.replace(/^[“"]|[”"]$/g, ''))}”</x-f></p>`).join('')}</div>` : ''}</div></div>
-<p class="sticker"><x-f data-f="sticker">${esc(d.sticker || (/^week/i.test(week) ? `HAVE A GREAT ${week.toUpperCase()}!` : 'HAVE A GREAT WEEK!'))}</x-f></p>`;
+    body = eyebrow + `<div class="body"><div class="fit"><div class="qa fx d1"><p class="qa-big">Q<span>&amp;</span>A</p>${''}</div>${ps.length ? `<div class="prompts fx d2">${ps.map(p => `<p><x-f data-f="prompts">“${esc(p.replace(/^[“"]|[”"]$/g, ''))}”</x-f></p>`).join('')}</div>` : ''}</div></div>
+<p class="sticker"><x-f data-f="sticker">${esc(d.sticker || (/^week/i.test(week) ? `Have a great ${week.toLowerCase()}` : 'Have a great week'))}</x-f></p>`;
   }
-  return `<section class="${theme} ${type}">${art(theme, type)}<div class="topbar"><p class="live">● LIVE · ${esc(week.toUpperCase())}</p><p>POD C · KICK OFF HUDDLE</p><p>${esc(date.toUpperCase())}</p></div>${body}</section>`;
+  return `<section class="${theme} ${type}">${art(theme, type)}<div class="topbar"><p class="live">${esc(week)}</p><p>Pod C kick off huddle</p><p>${esc(date || (edit ? "[Date]" : ""))}</p></div>${body}</section>`;
 }
 
 let deckSheet;
@@ -314,17 +305,16 @@ class HuddleSlide extends HTMLElement {
     });
     const fill = this.stage.querySelector('.timer .fill');
     if (fill) fill.addEventListener('animationend', () => this.splash(70));
-    if (slide.type === 'cover' || slide.type === 'qanda') { const sec = this.stage.firstElementChild; setTimeout(() => sec.isConnected && this.splash(60), 700); }
   }
   splash(count) {
     const sec = this.stage.firstElementChild;
     if (!sec || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     const box = document.createElement('div');
     box.className = 'splash';
-    const colours = [POOL.sun, POOL.red, POOL.blue, "#A6DDE0", '#FFFFFF', '#5DB9C2'];
+    const colours = [POOL.aqua, POOL.blue, POOL.ink, '#FFD23F', '#FFFFFF', '#5DB9C2'];
     for (let i = 0; i < count; i++) {
       const b = document.createElement('i'), a = Math.random() * Math.PI, far = 350 + Math.random() * 750;
-      b.style.cssText = `--x:${(Math.cos(a) * far * 1.2).toFixed(0)}px;--y:${(-Math.sin(a) * far - 150).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;width:${10 + Math.random() * 14}px;height:${10 + Math.random() * 8}px;background:${colours[i % 6]};animation-delay:${(Math.random() * .15).toFixed(2)}s`;
+      b.style.cssText = `--x:${(Math.cos(a) * far * 1.2).toFixed(0)}px;--y:${(-Math.sin(a) * far - 150).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;width:${8 + Math.random() * 6}px;height:${20 + Math.random() * 16}px;background:${colours[i % 6]};animation-delay:${(Math.random() * .15).toFixed(2)}s`;
       box.append(b);
     }
     sec.append(box);
