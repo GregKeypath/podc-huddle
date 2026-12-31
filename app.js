@@ -56,7 +56,7 @@ function dialog(html, ready) {
   return d;
 }
 function askName(then) {
-  dialog(`<form><h2>What’s your name?</h2><p>It goes on your slides and comments, so everyone knows who added what.</p>
+  dialog(`<form><h2>What’s your name?</h2>
 <label>First name<input name="n" required maxlength="40" value="${esc(me)}" autocomplete="given-name"></label>
 <div class="row end">${me ? '<button type="button" data-close>Cancel</button>' : ''}<button class="main">Save</button></div></form>`, d => {
     $('form', d).onsubmit = e => {
