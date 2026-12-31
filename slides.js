@@ -46,27 +46,25 @@ const svgIcon = (key, size, stroke) =>
 const tile = (key, colour, box = 84, glyph = 46) =>
   `<div class="ico" style="width:${box}px;height:${box}px;background:${colour[0]}">${svgIcon(key, glyph, colour[1])}</div>`;
 
-const POOL = { aqua: '#87CED2', ink: '#0B2F4A', blue: '#1D62B5', red: '#E8405A', sun: '#FFD23F', orange: '#FF8A3D' };
-const DUCK = `<path d="M-72 8 Q-64 60 0 60 Q72 60 86 -4 Q62 14 40 4 Q18 -10 -8 0 Q-40 -8 -72 8Z" fill="${POOL.sun}"/><circle cx="-38" cy="-34" r="39" fill="${POOL.sun}"/><path d="M-70 -38 Q-106 -40 -102 -22 Q-86 -10 -66 -18Z" fill="${POOL.orange}"/><circle cx="-50" cy="-44" r="6.5" fill="${POOL.ink}"/><circle cx="-52" cy="-46" r="2" fill="#fff"/><path d="M-4 20 Q26 48 58 12 Q30 16 12 6Z" fill="#F2B51D"/>`;
-const at2 = (r, deg) => `${(r * Math.cos(deg * Math.PI / 180)).toFixed(1)} ${(r * Math.sin(deg * Math.PI / 180)).toFixed(1)}`;
-const BALL = [POOL.red, '#fff', POOL.sun, '#fff', POOL.blue, '#fff'].map((c, i) => `<path d="M0 0 L${at2(100, i * 60)} A100 100 0 0 1 ${at2(100, i * 60 + 60)}Z" fill="${c}"/>`).join('') + '<circle r="17" fill="#fff"/><path d="M-62 -52 A82 82 0 0 1 -20 -78" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>';
-const RING = `<circle r="70" fill="none" stroke="#fff" stroke-width="48"/><circle r="70" fill="none" stroke="${POOL.red}" stroke-width="48" stroke-dasharray="54.98"/><path d="M-62 -52 A82 82 0 0 1 -20 -78" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>`;
-const prop = (shape, x, y, size, move, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -size : size} ${size})"><g class="${move}">${shape}</g></g>`;
+const POOL = { aqua: '#87CED2', ink: '#0B2F4A', blue: '#1D62B5', red: '#E8405A', sun: '#FFD23F' };
+function ripple(x, y, radii, stroke, opacity, dots) {
+  return `<g transform="translate(${x} ${y})"><g fill="none" stroke="${stroke}" stroke-width="3" opacity="${opacity}">${radii.map(r => `<circle r="${r}"/>`).join('')}<circle class="pulse" r="${radii[radii.length - 1]}"/></g>${dots.map(([ring, size, colour, secs, start]) => `<g transform="rotate(${start})"><g class="orbit" style="animation-duration:${secs}s"><circle cx="${radii[ring]}" r="${size}" fill="${colour}"/></g></g>`).join('')}</g>`;
+}
 function wave(y, amp, fill, opacity, cls) {
-  let d = `M-480 ${y} q60 ${-amp} 120 0`;
-  for (let x = -360; x < 2400; x += 120) d += ' t120 0';
-  return `<path class="${cls}" d="${d} V1090 H-480Z" fill="${fill}" opacity="${opacity}"/>`;
+  let d = `M-960 ${y} q120 ${-amp} 240 0`;
+  for (let x = -720; x < 2640; x += 240) d += ' t240 0';
+  return `<path class="${cls}" d="${d} V1090 H-960Z" fill="${fill}" opacity="${opacity}"/>`;
 }
 function art(theme, type) {
-  const deep = theme === 'deep', tint = deep ? POOL.aqua : THEMES[theme][1];
-  const roomy = type === 'question' || type === 'intro', cover = type === 'cover', top = cover ? 936 : 992;
-  const bubbles = [[34, 9, 7, 0], [76, 6, 9, 2.5], [1850, 10, 8, 1], [1886, 6, 10, 4], [1822, 5, 7, 5.5], [1200, 7, 11, 3]];
+  const deep = theme === 'deep', tint = deep ? POOL.aqua : THEMES[theme][1], line = deep ? '#FFFFFF' : POOL.blue, faint = deep ? .16 : .2;
+  const roomy = type === 'question' || type === 'intro', cover = type === 'cover', top = cover ? 944 : 1000;
+  const shapes = cover ? ripple(905, 800, [58, 108, 160], line, .28, [[0, 13, POOL.red, 16, 200], [1, 19, POOL.sun, 26, 300], [2, 11, POOL.blue, 38, 60]])
+    : roomy ? `<circle cx="1640" cy="1000" r="120" fill="${POOL.sun}"/>` + ripple(1640, 1000, [190, 270, 360], line, faint, [[0, 13, POOL.red, 24, 210], [1, 17, POOL.aqua, 36, 250], [2, 10, deep ? '#FFFFFF' : POOL.blue, 52, 290]])
+      : ripple(1812, 290, [64, 116, 176], line, faint, [[0, 12, POOL.red, 18, 120], [1, 16, POOL.sun, 28, 220], [2, 9, POOL.blue, 42, 160]]);
   return `<svg class="art" aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080">
-<g class="shine" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${deep ? .13 : .6}"><path d="M1380 120 q34 -26 68 0 t68 0 t68 0"/><path d="M1540 330 q34 -26 68 0 t68 0 t68 0"/><path d="M60 420 q34 -26 68 0 t68 0"/><path d="M980 860 q34 -26 68 0 t68 0 t68 0"/><path d="M620 210 q34 -26 68 0 t68 0"/></g>
-${bubbles.map(([x, r, s, w]) => `<circle class="bub" style="animation-duration:${s}s;animation-delay:-${w}s" cx="${x}" cy="700" r="${r}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/>`).join('')}
-${wave(top - 22, 26, tint, deep ? .18 : .55, 'wv slow')}
-${cover ? prop(DUCK, 900, 890, 1.15, 'sway') + prop(BALL, 1865, 560, .55, 'spin') : roomy ? prop(DUCK, 1620, 900, 1.7, 'sway') + prop(BALL, 1770, 330, .8, 'spin') + prop(RING, 120, 930, .9, 'sway late') : prop(DUCK, 1862, 968, .56, 'sway') + prop(BALL, 1862, 250, .5, 'spin') + prop(RING, 34, 930, .52, 'sway late')}
-${wave(top + 6, 22, POOL.aqua, deep ? .35 : .75, 'wv')}${wave(top + 40, 18, '#5DB9C2', deep ? .5 : .6, 'wv slow')}</svg>`;
+<circle cx="1900" cy="40" r="420" fill="${deep ? POOL.aqua : '#FFFFFF'}" opacity="${deep ? .07 : .4}"/><circle cx="-40" cy="1000" r="330" fill="${tint}" opacity="${deep ? .08 : .28}"/>
+${shapes}
+${wave(top - 14, 44, tint, deep ? .18 : .5, 'wv slow')}${wave(top + 12, 38, POOL.aqua, deep ? .35 : .75, 'wv')}${wave(top + 42, 30, '#5DB9C2', deep ? .5 : .55, 'wv slow')}</svg>`;
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -259,7 +257,7 @@ function slideHTML(slide, ctx) {
     if (!ws.length && edit) ws = Array.from({ length: 15 }, (_, i) => `[Word ${i + 1}]`);
     const secs = Math.min(Math.max(parseInt(d.secs, 10) || 0, 0), 600);
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="words fx d2">${ws.map(w => `<p class="word"><x-f class="fitw" data-f="words">${esc(w)}</x-f></p>`).join('')}</div></div></div>`
-      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} SECONDS</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div><svg class="racer" style="animation-duration:${secs}s" width="120" height="100" viewBox="-110 -80 200 145">${DUCK}</svg></div></div>` : '');
+      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} SECONDS</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div><div class="racer" style="animation-duration:${secs}s"></div></div></div>` : '');
   } else if (type === 'qanda') {
     let ps = String(d.prompts || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 4);
     if (!ps.length && edit) ps = ['[Prompt one?]', '[Prompt two?]', '[Prompt three?]', '[Prompt four?]'];
@@ -323,10 +321,10 @@ class HuddleSlide extends HTMLElement {
     if (!sec || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     const box = document.createElement('div');
     box.className = 'splash';
-    const colours = [POOL.sun, POOL.red, POOL.blue, POOL.orange, '#FFFFFF', '#5DB9C2'];
+    const colours = [POOL.sun, POOL.red, POOL.blue, "#A6DDE0", '#FFFFFF', '#5DB9C2'];
     for (let i = 0; i < count; i++) {
       const b = document.createElement('i'), a = Math.random() * Math.PI, far = 350 + Math.random() * 750;
-      b.style.cssText = `--x:${(Math.cos(a) * far * 1.2).toFixed(0)}px;--y:${(-Math.sin(a) * far - 150).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;width:${14 + Math.random() * 22}px;height:${14 + Math.random() * 14}px;background:${colours[i % 6]};animation-delay:${(Math.random() * .15).toFixed(2)}s`;
+      b.style.cssText = `--x:${(Math.cos(a) * far * 1.2).toFixed(0)}px;--y:${(-Math.sin(a) * far - 150).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;width:${10 + Math.random() * 14}px;height:${10 + Math.random() * 8}px;background:${colours[i % 6]};animation-delay:${(Math.random() * .15).toFixed(2)}s`;
       box.append(b);
     }
     sec.append(box);

@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C80'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23FFD166'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@400..900&display=swap">
-<link rel="stylesheet" href="app.css?v=2026-12-31-02">
+<link rel="stylesheet" href="app.css?v=2026-12-31-03">
 <style id="deck-css" media="not all">
 :host{--ink:#0D3B44;--violet:#0E7C80;--grape:#4FB3B0;--coral:#F25F5C;--sun:#FFD166;--mint:#7ECFCB;--tang:#FF8A3D;--cream:#F4FBFA;}
 section{padding:140px 120px 72px;box-sizing:border-box;font-family:'Nunito',Arial,sans-serif;color:var(--ink);display:flex;flex-direction:column;}
@@ -177,7 +177,7 @@ x-f.ph{opacity:.45;}
 .tk{display:flex;gap:64px;padding-right:64px;flex:none;}
 @keyframes tick2{to{transform:translateX(-50%);}}
 @media (prefers-reduced-motion:reduce){.ticker-track,.fx,.ico,.word,.ag-row,.sticker{animation:none!important;}}
-/* 2027: Aqua Splash, pool party */
+/* 2027: Aqua Splash, clean ripples and waves */
 :host{--ink:#0B2F4A;--violet:#1D62B5;--grape:#5DB9C2;--coral:#E8405A;--sun:#FFD23F;--mint:#87CED2;background:#D8F1F2;}
 section.dark{background:linear-gradient(170deg,#E9F9F9 0%,#B4E3E5 45%,#87CED2 100%);}
 section.deep{background:linear-gradient(170deg,#15709A 0%,#0F4A73 50%,#0B2F4A 100%);color:#fff;}
@@ -193,29 +193,25 @@ h2 .acc,.dark h2 .acc,.cover-title .n,.meta .v.sunc,.ag-n,.stat .hl{color:#D11F4
 .stat.f-violet .y,.stat.f-coral .y{color:var(--sun);}
 .qa-big span{color:#D11F4B;} .deep .qa-big{color:#fff;} .deep .timer .lbl{color:var(--sun);}
 .card.f-mint .acc2{color:var(--violet);}
-.card{border-radius:44px;box-shadow:inset 0 7px 0 rgba(255,255,255,.38),inset 0 -9px 0 rgba(11,47,74,.09),0 18px 36px rgba(11,47,74,.16);}
-.dark .card{box-shadow:inset 0 7px 0 rgba(255,255,255,.38),inset 0 -9px 0 rgba(11,47,74,.09),0 18px 36px rgba(11,47,74,.2);}
-.word{border-radius:999px;box-shadow:inset 0 -7px 0 rgba(11,47,74,.08),0 12px 24px rgba(11,47,74,.16);}
-.word:nth-child(5n+1){background:var(--sun);} .word:nth-child(5n+3){background:var(--violet);color:#fff;} .word:nth-child(5n+5){background:var(--coral);color:#fff;}
-.banner{border-radius:999px;padding:22px 52px;}
-.ico,.intro .ico,.qwrap .ico,.ag-row .ico{border-radius:46% 54% 52% 48%/54% 46% 54% 46%;}
-.countdown .cd{border-radius:999px;} .countdown .cd:nth-child(1){background:var(--violet);color:#fff;} .countdown .cd:nth-child(2){background:var(--sun);color:var(--ink);} .countdown .cd:nth-child(3){background:var(--mint);color:var(--ink);}
+.card{border-radius:28px;box-shadow:0 18px 40px rgba(11,47,74,.13);}
+.dark .card{box-shadow:0 18px 40px rgba(11,47,74,.17);}
+.word{border-radius:22px;border-bottom:8px solid var(--violet);box-shadow:0 12px 26px rgba(11,47,74,.13);}
+.word:nth-child(4n+2){border-color:var(--coral);} .word:nth-child(4n+3){border-color:var(--sun);} .word:nth-child(4n+4){border-color:var(--mint);}
+.banner{border-radius:24px;}
+.ico{border-radius:24px;} .intro .ico,.qwrap .ico{border-radius:44px;} .ag-row .ico{border-radius:16px;}
+.countdown .cd{border-radius:24px;} .countdown .cd:nth-child(1){background:var(--violet);color:#fff;} .countdown .cd:nth-child(2){background:var(--sun);color:var(--ink);} .countdown .cd:nth-child(3){background:var(--mint);color:var(--ink);}
 .timer .track{position:relative;overflow:visible;background:rgba(255,255,255,.75);}
-.timer .racer{position:absolute;left:0;bottom:4px;transform:translateX(-50%);animation:race linear both;}
+.timer .racer{position:absolute;left:0;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;box-sizing:border-box;border-radius:50%;background:#fff;border:12px solid var(--coral);box-shadow:0 6px 16px rgba(11,47,74,.25);animation:race linear both;}
 .still .timer .racer{left:100%;} .still .timer .fill{transform:none;}
 @keyframes race{from{left:100%;}to{left:0;}}
-.art .sway{animation:sway 4.5s ease-in-out infinite;} .art .late{animation-delay:-2s;animation-duration:6s;}
-@keyframes sway{0%,100%{transform:translateY(-7px) rotate(-6deg);}50%{transform:translateY(9px) rotate(6deg);}}
-.art .spin{animation:ball 9s ease-in-out infinite;}
-@keyframes ball{0%,100%{transform:translateY(-16px) rotate(-70deg);}50%{transform:translateY(22px) rotate(110deg);}}
-.art .wv{animation:wv 7s linear infinite;} .art .wv.slow{animation-duration:12s;animation-direction:reverse;}
-@keyframes wv{to{transform:translateX(240px);}}
-.art .bub{animation:bub linear infinite;}
-@keyframes bub{0%{transform:translateY(330px);opacity:0;}15%{opacity:1;}85%{opacity:1;}100%{transform:translateY(-560px);opacity:0;}}
-.art .shine path{animation:shine 5s ease-in-out infinite;} .art .shine path:nth-child(2n){animation-delay:-2.5s;}
-@keyframes shine{50%{opacity:.25;}}
-.ico svg{animation:wiggle 5s ease-in-out 2s infinite;} .card:nth-child(2) .ico svg{animation-delay:2.4s;} .card:nth-child(3) .ico svg{animation-delay:2.8s;} .card:nth-child(4) .ico svg{animation-delay:3.2s;}
-@keyframes wiggle{0%,22%,100%{transform:rotate(0) scale(1);}4%{transform:rotate(-16deg) scale(1.15);}9%{transform:rotate(14deg) scale(1.15);}14%{transform:rotate(-8deg) scale(1.08);}}
+.art .orbit{animation:orbit linear infinite;}
+@keyframes orbit{to{transform:rotate(360deg);}}
+.art .pulse{animation:pulse 6s ease-out infinite;}
+@keyframes pulse{from{transform:scale(.35);opacity:1;}to{transform:scale(1.35);opacity:0;}}
+.art .wv{animation:wv 14s linear infinite;} .art .wv.slow{animation-duration:22s;animation-direction:reverse;}
+@keyframes wv{to{transform:translateX(480px);}}
+.ico svg{animation:wiggle 6s ease-in-out 2s infinite;} .card:nth-child(2) .ico svg{animation-delay:2.4s;} .card:nth-child(3) .ico svg{animation-delay:2.8s;} .card:nth-child(4) .ico svg{animation-delay:3.2s;}
+@keyframes wiggle{0%,16%,100%{transform:scale(1);}8%{transform:scale(1.16);}}
 .splash{position:absolute;left:50%;bottom:120px;z-index:5;pointer-events:none;}
 .splash i{position:absolute;border-radius:999px;animation:toss 2.1s cubic-bezier(.15,.7,.4,1) both;}
 @keyframes toss{0%{transform:translate(0,0) rotate(0);opacity:1;}45%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1;}100%{transform:translate(calc(var(--x)*1.15),calc(var(--y) + 900px)) rotate(calc(var(--r)*2));opacity:0;}}
@@ -228,8 +224,8 @@ h2 .acc,.dark h2 .acc,.cover-title .n,.meta .v.sunc,.ag-n,.stat .hl{color:#D11F4
 <dialog id="dialog"></dialog>
 <div id="toast" role="status"></div>
 <div id="update" role="status" hidden><span>The huddle page has been updated.</span><button id="update-go">Reload</button><button id="update-no">Not now</button></div>
-<script>window.BUILD = '2026-12-31-02';</script>
-<script src="slides.js?v=2026-12-31-02"></script>
-<script src="app.js?v=2026-12-31-02"></script>
+<script>window.BUILD = '2026-12-31-03';</script>
+<script src="slides.js?v=2026-12-31-03"></script>
+<script src="app.js?v=2026-12-31-03"></script>
 </body>
 </html>
