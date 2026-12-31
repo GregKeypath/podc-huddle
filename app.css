@@ -84,3 +84,5 @@ dialog,dialog form{gap:14px;} dialog[open],dialog form{display:grid;}
 .wipe.go{animation:wipe .75s cubic-bezier(.45,0,.3,1) both;} @keyframes wipe{from{transform:translateX(0);visibility:visible;}99%{visibility:visible;}to{transform:translateX(105%);visibility:hidden;}}
 @media (prefers-reduced-motion:reduce){.wipe.go{animation:none;}}
 #show{overflow:hidden;}
+#update{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:#0B2F4A;color:#fff;border-radius:11px;padding:11px 16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:calc(100vw - 24px);}
+#update button{border:0;padding:6px 13px;color:#0B2F4A;} #update #update-no{background:rgba(255,255,255,.16);color:#fff;} body:has(#show) #update{display:none;}

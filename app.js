@@ -201,7 +201,7 @@ function open(id) {
   listen(id, () => {
     if (deckId !== id) return;
     if (!deck || !deck.meta) { if (first) app.innerHTML = '<p class="pad">This huddle doesn’t exist any more. <a href="#">See all huddles</a></p>'; return; }
-    if (first) { first = false; shell(); }
+    if (first) { first = false; try { sel = sessionStorage.getItem("huddle-slide") || ""; sessionStorage.removeItem("huddle-slide"); } catch (e) {} shell(); }
     refresh();
   });
 }
@@ -637,6 +637,34 @@ function talkView(id) {
   send('hello');
 }
 
+/* tells anyone with the page open that a newer version is live */
+function watchForUpdates() {
+  if (location.hostname === 'localhost' && !Q.has('testupdate')) return;
+  const bar = $('#update');
+  let dismissed = store.get('huddle-build-seen'), live = '', last = 0;
+  const check = async () => {
+    if (document.hidden || $('#show') || Date.now() - last < 10000) return;
+    last = Date.now();
+    try {
+      const r = await fetch('build.txt?b=' + Date.now(), { cache: 'no-store' });
+      const v = r.ok ? (await r.text()).trim() : '';
+      if (/^[\w.-]+$/.test(v)) live = v;
+    } catch (e) { return; }
+    if (live && live !== window.BUILD && live !== dismissed && !$('#show')) bar.hidden = false;
+  };
+  $('#update-go').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Reloading…';
+    while (!failed && (pending || Object.keys(timers).length)) await new Promise(r => setTimeout(r, 150));
+    try { sessionStorage.setItem('huddle-slide', sel); } catch (err) {}
+    location.reload();
+  };
+  $('#update-no').onclick = () => { dismissed = live; store.set('huddle-build-seen', live); bar.hidden = true; };
+  setTimeout(check, 6000);
+  setInterval(check, 90000);
+  document.addEventListener('visibilitychange', check);
+  ['pageshow', 'focus', 'online'].forEach(n => addEventListener(n, check));
+}
+
 /* start */
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
@@ -647,6 +675,7 @@ function route() {
   const view = Q.get('view'), talk = Q.get('talk'), ok = x => x && /^[\w-]+$/.test(x);
   if (ok(view)) return teamView(view);
   if (ok(talk)) return talkView(talk);
+  watchForUpdates();
   addEventListener('hashchange', route);
   route();
 })();
