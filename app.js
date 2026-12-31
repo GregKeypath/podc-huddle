@@ -67,6 +67,7 @@ function askName(then) {
     };
   });
 }
+function named(then) { if (me) then(); else askName(() => { const b = $('.bar [data-act=name]'); if (b) b.textContent = me; formFor = ''; then(); refresh(); }); }
 const when = at => {
   const d = new Date(at), pad = n => String(n).padStart(2, '0');
   return at ? `${niceDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })}` : '';
@@ -156,7 +157,7 @@ async function home() {
   catch (e) { app.innerHTML = '<p class="pad">The huddles didn’t load. Check your connection, then <button onclick="home()">try again</button></p>'; return; }
   if (location.hash) return;
   const decks = Object.entries(index).filter(([, m]) => m && !m.gone).sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)));
-  app.innerHTML = `<header class="bar"><h1>Pod C huddles</h1><span class="grow"></span><button data-act="name">${esc(me)}</button><button class="main" data-act="new">New huddle</button></header>
+  app.innerHTML = `<header class="bar"><h1>Pod C huddles</h1><span class="grow"></span>${me ? `<button data-act="name">${esc(me)}</button>` : ''}<button class="main" data-act="new">New huddle</button></header>
 <main class="decks">${decks.length ? decks.map(([id, m]) => `<div class="deck"><a href="#${encodeURIComponent(id)}"><strong>${esc(weekName(m.week))}</strong><span>${esc(niceDate(m.date))}</span></a><span class="by">Made by ${esc(m.by)}</span>${mine(m.by) ? `<button data-act="bin" data-id="${esc(id)}">Delete</button>` : ''}</div>`).join('') : '<div class="empty"><h2>No huddles yet</h2><p>Start with the master template and fill in the week.</p><button class="main" data-act="new">New huddle</button></div>'}</main>`;
 }
 function nextMonday() {
@@ -166,6 +167,7 @@ function nextMonday() {
 function newDeck() {
   const decks = Object.entries(index).filter(([, m]) => m && !m.gone).sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)));
   dialog(`<form><h2>New huddle</h2>
+${me ? '' : '<label>Your first name<input name="who" required maxlength="40" autocomplete="given-name"></label>'}
 <label>Week<input name="week" required maxlength="40" placeholder="7, or Silly Season W3"></label>
 <label>Date<input name="date" type="date" required value="${nextMonday()}"></label>
 <label>Start from<select name="from"><option value="master">The master template</option>${decks.map(([id, m]) => `<option value="${esc(id)}">A copy of ${esc(weekName(m.week))}, ${esc(niceDate(m.date))}</option>`).join('')}<option value="blank">Just a cover and Q&amp;A</option></select></label>
@@ -173,6 +175,7 @@ function newDeck() {
 <div class="row end"><button type="button" data-close>Cancel</button><button class="main">Create huddle</button></div></form>`, d => {
     $('form', d).onsubmit = async e => {
       e.preventDefault();
+      if (e.target.who) { me = e.target.who.value.trim(); store.set('huddle-name', me); }
       const f = e.target, id = uid(), m = { week: f.week.value.trim(), date: f.date.value, by: me, at: Date.now() };
       const from = f.from.value, btn = $('.main', f);
       btn.disabled = true;
@@ -204,7 +207,7 @@ function open(id) {
 }
 function shell() {
   app.innerHTML = `<header class="bar"><a class="back" href="#">All huddles</a><button class="title" data-act="rename"></button><span id="status" role="status"></span><span class="grow"></span>
-<button data-act="name">${esc(me)}</button><button data-act="team">Copy team link</button><button data-act="present-notes">Present with talking points</button><button class="main" data-act="present">Present</button></header>
+${me ? `<button data-act="name">${esc(me)}</button>` : ''}<button data-act="team">Copy team link</button><button data-act="present-notes">Present with talking points</button><button class="main" data-act="present">Present</button></header>
 <nav class="rail" aria-label="Slides"><div class="addbar"><button class="main" data-act="add">Add slide</button><button data-act="draft">Draft from notes</button></div><ol id="rail"></ol></nav>
 <main class="work"><huddle-slide id="stage"></huddle-slide><div class="under" id="under"></div></main>
 <aside class="side"><div class="tabs" role="tablist"><button role="tab" data-tab="content">Content</button><button role="tab" data-tab="talk"></button><button role="tab" data-tab="comments"></button></div>
@@ -222,8 +225,7 @@ function shell() {
     e.preventDefault();
     const text = f.t.value.trim();
     if (!text || !sel) return;
-    set(`${f.dataset.kind}/${sel}/${uid()}`, { by: me, text, at: Date.now() });
-    f.reset();
+    named(() => { set(`${f.dataset.kind}/${sel}/${uid()}`, { by: me, text, at: Date.now() }); f.reset(); });
   });
   status();
 }
@@ -376,17 +378,18 @@ const acts = {
       };
     });
   },
-  add: () => dialog(`<h2>Add a slide</h2><div class="presets">${PRESETS.map(p => `<button data-preset="${p.id}"><huddle-slide inert></huddle-slide><b>${esc(p.name)}</b><span>${esc(p.note)}</span></button>`).join('')}</div><div class="row end"><button data-close>Cancel</button></div>`, d => {
+  add: () => named(addDialog),
+  _add: () => dialog(`<h2>Add a slide</h2><div class="presets">${PRESETS.map(p => `<button data-preset="${p.id}"><huddle-slide inert></huddle-slide><b>${esc(p.name)}</b><span>${esc(p.note)}</span></button>`).join('')}</div><div class="row end"><button data-close>Cancel</button></div>`, d => {
     d.querySelectorAll('[data-preset]').forEach(b => {
       const p = PRESETS.find(x => x.id === b.dataset.preset);
       $('huddle-slide', b).show({ type: p.type, theme: presetTheme(p), d: p.d }, context(slides(), true));
       b.onclick = () => { d.close(); addSlide(p.type, p.d, presetTheme(p)); };
     });
   }),
-  draft: draftDialog,
+  draft: () => named(draftDialog),
   up: () => move(sel, slides().findIndex(s => s.id === sel) - 1),
   down: () => move(sel, slides().findIndex(s => s.id === sel) + 1),
-  copy: () => { const s = slides().find(x => x.id === sel); if (s) addSlide(s.type, s.d, s.theme); },
+  copy: () => named(() => { const s = slides().find(x => x.id === sel); if (s) addSlide(s.type, s.d, s.theme); }),
   hide: () => set(`slides/${sel}/hidden`, raw(sel).hidden ? null : true),
   remove: () => {
     const id = sel, all = slides(), i = all.findIndex(s => s.id === id), was = Object.assign({}, raw(id), { d: JSON.stringify(dataOf(id)) });
@@ -440,6 +443,8 @@ document.addEventListener('keydown', e => {
   const all = slides(), next = all[all.findIndex(s => s.id === sel) + by];
   if (next) { e.preventDefault(); sel = next.id; refresh(); const el = $(`[data-slide="${next.id}"]`); el.scrollIntoView({ block: 'nearest' }); }
 });
+
+const addDialog = () => acts._add();
 
 /* drafting */
 const geminiKey = () => store.get('huddle-gemini-key') || store.get('unsw-gemini-key');
@@ -641,5 +646,5 @@ function route() {
   if (ok(view)) return teamView(view);
   if (ok(talk)) return talkView(talk);
   addEventListener('hashchange', route);
-  if (me) route(); else askName(route);
+  route();
 })();
