@@ -26,14 +26,14 @@ const ICONS = {
   doc: ['Document', '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>']
 };
 
-const COLOURS = { white: 'White', sun: 'Yellow', violet: 'Teal', coral: 'Coral', mint: 'Aqua' };
+const COLOURS = { white: 'White', sun: 'Yellow', violet: 'Blue', coral: 'Red', mint: 'Aqua' };
 const TILE = {
-  white: ['#0E7C80', '#FFFFFF'], sun: ['#0E7C80', '#FFFFFF'], violet: ['#FFD166', '#0D3B44'],
-  coral: ['#FFD166', '#0D3B44'], mint: ['#0D3B44', '#FFD166']
+  white: ['#1D62B5', '#FFFFFF'], sun: ['#1D62B5', '#FFFFFF'], violet: ['#FFD23F', '#0B2F4A'],
+  coral: ['#FFD23F', '#0B2F4A'], mint: ['#0B2F4A', '#FFD23F']
 };
 const THEMES = {
-  dark: ['Aqua', null], lav: ['Soft aqua', '#A9E2DE'], mintbg: ['Mint', '#BDEBE7'], skybg: ['Sky', '#BFDBFE'],
-  sunbg: ['Sunny', '#FDE68A'], peach: ['Peach', '#FFB4A2']
+  dark: ['Aqua Splash', '#5DB9C2'], deep: ['Deep water', '#87CED2'], lav: ['Soft aqua', '#A6DDE0'], mintbg: ['Shallow end', '#BDEBE7'],
+  skybg: ['Sky', '#B9D8F2'], sunbg: ['Sunny', '#FFE48A'], peach: ['Sunset', '#FFC2B0']
 };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,26 +46,27 @@ const svgIcon = (key, size, stroke) =>
 const tile = (key, colour, box = 84, glyph = 46) =>
   `<div class="ico" style="width:${box}px;height:${box}px;background:${colour[0]}">${svgIcon(key, glyph, colour[1])}</div>`;
 
-function sparkle(x, y, r, fill, dur, back) {
-  const k = r * 0.28;
-  return `<g transform="translate(${x} ${y})"><g><path d="M0 ${-r} L${k} ${-k} L${r} 0 L${k} ${k} L0 ${r} L${-k} ${k} L${-r} 0 L${-k} ${-k} Z" fill="${fill}"/><animateTransform attributeName="transform" type="rotate" from="${back ? 360 : 0}" to="${back ? 0 : 360}" dur="${dur}s" repeatCount="indefinite"/></g></g>`;
+const POOL = { aqua: '#87CED2', ink: '#0B2F4A', blue: '#1D62B5', red: '#E8405A', sun: '#FFD23F', orange: '#FF8A3D' };
+const DUCK = `<path d="M-72 8 Q-64 60 0 60 Q72 60 86 -4 Q62 14 40 4 Q18 -10 -8 0 Q-40 -8 -72 8Z" fill="${POOL.sun}"/><circle cx="-38" cy="-34" r="39" fill="${POOL.sun}"/><path d="M-70 -38 Q-106 -40 -102 -22 Q-86 -10 -66 -18Z" fill="${POOL.orange}"/><circle cx="-50" cy="-44" r="6.5" fill="${POOL.ink}"/><circle cx="-52" cy="-46" r="2" fill="#fff"/><path d="M-4 20 Q26 48 58 12 Q30 16 12 6Z" fill="#F2B51D"/>`;
+const at2 = (r, deg) => `${(r * Math.cos(deg * Math.PI / 180)).toFixed(1)} ${(r * Math.sin(deg * Math.PI / 180)).toFixed(1)}`;
+const BALL = [POOL.red, '#fff', POOL.sun, '#fff', POOL.blue, '#fff'].map((c, i) => `<path d="M0 0 L${at2(100, i * 60)} A100 100 0 0 1 ${at2(100, i * 60 + 60)}Z" fill="${c}"/>`).join('') + '<circle r="17" fill="#fff"/><path d="M-62 -52 A82 82 0 0 1 -20 -78" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>';
+const RING = `<circle r="70" fill="none" stroke="#fff" stroke-width="48"/><circle r="70" fill="none" stroke="${POOL.red}" stroke-width="48" stroke-dasharray="54.98"/><path d="M-62 -52 A82 82 0 0 1 -20 -78" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>`;
+const prop = (shape, x, y, size, move, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -size : size} ${size})"><g class="${move}">${shape}</g></g>`;
+function wave(y, amp, fill, opacity, cls) {
+  let d = `M-480 ${y} q60 ${-amp} 120 0`;
+  for (let x = -360; x < 2400; x += 120) d += ' t120 0';
+  return `<path class="${cls}" d="${d} V1090 H-480Z" fill="${fill}" opacity="${opacity}"/>`;
 }
-function dots(x0, y0, cols, rows, step, r) {
-  let out = '';
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) out += `<circle cx="${x0 + x * step}" cy="${y0 + y * step}" r="${r}"/>`;
-  return out;
-}
-function art(theme) {
-  const open = '<svg class="art" aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080">';
-  if (theme === 'dark') {
-    return open + '<circle cx="1820" cy="120" r="260" fill="#FFFFFF" opacity="0.45"/><circle cx="80" cy="1040" r="300" fill="#F25F5C" opacity="0.18"/><circle cx="1700" cy="980" r="120" fill="#FFD166" opacity="0.55"/><path d="M1560 250 q40 -40 80 0 t80 0 t80 0" fill="none" stroke="#F25F5C" stroke-width="10" stroke-linecap="round" opacity="0.75"/>'
-      + `<g fill="#0D3B44" opacity="0.14">${dots(1500, 820, 6, 4, 36, 5)}</g>`
-      + sparkle(1840, 520, 26, '#FFD166', 14) + sparkle(70, 560, 18, '#0E7C80', 18, 1) + sparkle(1080, 1020, 14, '#F25F5C', 12) + '</svg>';
-  }
-  const c = THEMES[theme][1];
-  return open + `<circle cx="1860" cy="60" r="240" fill="${c}" opacity="0.55"/><circle cx="40" cy="1060" r="260" fill="${c}" opacity="0.45"/><circle cx="1790" cy="1010" r="70" fill="#FFD166" opacity="0.6"/><path d="M1700 300 q30 -30 60 0 t60 0 t60 0" fill="none" stroke="#0E7C80" stroke-width="8" stroke-linecap="round" opacity="0.5"/>`
-    + `<g fill="#0D3B44" opacity="0.10">${dots(40, 180, 5, 4, 32, 4)}</g>`
-    + sparkle(1855, 420, 22, '#F25F5C', 16) + sparkle(58, 720, 16, '#0E7C80', 20, 1) + '</svg>';
+function art(theme, type) {
+  const deep = theme === 'deep', tint = deep ? POOL.aqua : THEMES[theme][1];
+  const roomy = type === 'question' || type === 'intro', cover = type === 'cover', top = cover ? 936 : 992;
+  const bubbles = [[34, 9, 7, 0], [76, 6, 9, 2.5], [1850, 10, 8, 1], [1886, 6, 10, 4], [1822, 5, 7, 5.5], [1200, 7, 11, 3]];
+  return `<svg class="art" aria-hidden="true" width="1920" height="1080" viewBox="0 0 1920 1080">
+<g class="shine" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="${deep ? .13 : .6}"><path d="M1380 120 q34 -26 68 0 t68 0 t68 0"/><path d="M1540 330 q34 -26 68 0 t68 0 t68 0"/><path d="M60 420 q34 -26 68 0 t68 0"/><path d="M980 860 q34 -26 68 0 t68 0 t68 0"/><path d="M620 210 q34 -26 68 0 t68 0"/></g>
+${bubbles.map(([x, r, s, w]) => `<circle class="bub" style="animation-duration:${s}s;animation-delay:-${w}s" cx="${x}" cy="700" r="${r}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/>`).join('')}
+${wave(top - 22, 26, tint, deep ? .18 : .55, 'wv slow')}
+${cover ? prop(DUCK, 900, 890, 1.15, 'sway') + prop(BALL, 1865, 560, .55, 'spin') : roomy ? prop(DUCK, 1620, 900, 1.7, 'sway') + prop(BALL, 1770, 330, .8, 'spin') + prop(RING, 120, 930, .9, 'sway late') : prop(DUCK, 1862, 968, .56, 'sway') + prop(BALL, 1862, 250, .5, 'spin') + prop(RING, 34, 930, .52, 'sway late')}
+${wave(top + 6, 22, POOL.aqua, deep ? .35 : .75, 'wv')}${wave(top + 40, 18, '#5DB9C2', deep ? .5 : .6, 'wv slow')}</svg>`;
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -121,12 +122,12 @@ const TYPES = {
       { k: 'cards', t: 'list', l: 'Diary items', one: 'item', max: 4, item: [{ k: 'tag', l: 'Who' }, { k: 'when', l: 'Day and time' }, { k: 'h', l: 'Event' }, { k: 't', l: 'Detail', t: 'area' }, { k: 'i', l: 'Icon', t: 'icon' }, { k: 'c', l: 'Colour', t: 'colour' }] }]
   },
   intro: {
-    name: 'Section or handover', theme: 'dark',
+    name: 'Section or handover', theme: 'deep',
     ai: 'a divider with only a label and a large heading, for a new section or handing over to a person',
     fields: [F.eyebrow, F.h, F.a, { k: 'i', l: 'Icon', t: 'icon' }]
   },
   question: {
-    name: 'One question', theme: 'dark',
+    name: 'One question', theme: 'deep',
     ai: 'one open question for the room',
     fields: [F.eyebrow, { k: 'h', l: 'Question', t: 'area' }, { k: 'a', l: 'Question, highlighted ending' }]
   },
@@ -219,7 +220,7 @@ function slideHTML(slide, ctx) {
     const words = week.split(/\s+/);
     const w = d.w || (words.length > 1 ? words.slice(0, -1).join(' ') : ''), n = d.n || words[words.length - 1] + '!';
     const rows = d.auto ? agendaFrom(ctx.slides || []) : list(d.rows).filter(r => edit || r.k || r.t);
-    const rc = [['#0E7C80', '#FFFFFF'], ['#F25F5C', '#FFFFFF'], ['#FFD166', '#0D3B44'], ['#7ECFCB', '#0D3B44']];
+    const rc = [['#1D62B5', '#FFFFFF'], ['#E8405A', '#FFFFFF'], ['#FFD23F', '#0B2F4A'], ['#87CED2', '#0B2F4A']];
     const phrases = ['Kick Off Huddle', week, date].concat(String(d.tick || '').split('\n')).map(x => x.trim()).filter(Boolean);
     let half = phrases.slice();
     while (half.join('').length < 110 || half.length % 2) half = half.concat(phrases);
@@ -227,7 +228,7 @@ function slideHTML(slide, ctx) {
     body = `<p class="eyebrow fx d0">WEEKLY KICK OFF HUDDLE</p>
 <h1 class="cover-title fx d1">${w ? `<span class="w fitw"><x-f data-f="w">${esc(w)}</x-f></span><br>` : ''}<span class="n fitw"><x-f data-f="n">${esc(n)}</x-f></span></h1>
 <div class="meta fx d4"><div><p class="k">DATE</p><p class="v">${esc(date || 'Set a date')}</p></div><div><p class="k">POD</p><p class="v sunc">C</p></div></div>
-<div class="agenda compact fx d2"><div class="ag-head"><div class="ag-badge">${tile('rocket', ['#F25F5C', '#FFFFFF'], 72, 42)}</div><p class="ag-h">On today’s huddle</p></div>${rows.map((r, i) =>
+<div class="agenda compact fx d2"><div class="ag-head"><div class="ag-badge">${tile('rocket', ['#E8405A', '#FFFFFF'], 72, 42)}</div><p class="ag-h">On today’s huddle</p></div>${rows.map((r, i) =>
       `<div class="ag-row r${Math.min(i + 1, 7)}">${tile(r.i, rc[i % 4], 54, 30)}<div>${d.auto ? wrap('p', 'ag-k', esc(r.k)) + wrap('p', 'ag-t', esc(r.t || '')) : wrap('p', 'ag-k', f(`rows.${i}.k`, r.k, 'Label')) + wrap('p', 'ag-t', f(`rows.${i}.t`, r.t, 'Title'))}</div><p class="ag-n">${String(i + 1).padStart(2, '0')}</p></div>`).join('')}</div>
 <div class="ticker"><div class="ticker-track">${tk}${tk}</div></div>`;
   } else if (type === 'cards' || type === 'recall') {
@@ -249,23 +250,23 @@ function slideHTML(slide, ctx) {
     const html = cs.map(([c, i], n) => cardOpen(c, n) + `<div class="ch">${icon(c)}<div>${wrap('p', 'tag', f(`cards.${i}.tag`, c.tag, 'WHO'))}${wrap('p', 'when', f(`cards.${i}.when`, c.when, 'DAY · TIME'))}</div></div>${wrap('h3', '', f(`cards.${i}.h`, c.h, 'Event'))}${wrap('p', 'cb', f(`cards.${i}.t`, c.t, 'One line of detail'))}</div>`).join('');
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="cards big ${cs.length === 4 ? 'four' : ''}">${html}</div></div></div>`;
   } else if (type === 'intro') {
-    body = `<div class="body"><div class="fit"><div class="intro fx d1">${tile(d.i, d.i === 'chart' ? ['#FFD166', '#0D3B44'] : ['#F25F5C', '#FFFFFF'], 180, 110)}<div>${wrap('p', 'eyebrow', f('eyebrow', d.eyebrow, 'SMALL LABEL'))}${heading('big')}</div></div></div></div>`;
+    body = `<div class="body"><div class="fit"><div class="intro fx d1">${tile(d.i, d.i === 'chart' ? ['#FFD23F', '#0B2F4A'] : ['#E8405A', '#FFFFFF'], 180, 110)}<div>${wrap('p', 'eyebrow', f('eyebrow', d.eyebrow, 'SMALL LABEL'))}${heading('big')}</div></div></div></div>`;
   } else if (type === 'question') {
     const q = f('h', d.h, 'Open question for the room'), a = f('a', d.a, 'highlighted ending?');
-    body = eyebrow + `<div class="body"><div class="fit"><div class="qwrap fx d1">${tile('question', ['#F25F5C', '#FFFFFF'], 150, 90)}<h2 class="q">${q} ${a ? `<span class="acc">${a}</span>` : ''}</h2></div></div></div>`;
+    body = eyebrow + `<div class="body"><div class="fit"><div class="qwrap fx d1">${tile('question', ['#E8405A', '#FFFFFF'], 150, 90)}<h2 class="q">${q} ${a ? `<span class="acc">${a}</span>` : ''}</h2></div></div></div>`;
   } else if (type === 'board') {
     let ws = String(d.words || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 15);
     if (!ws.length && edit) ws = Array.from({ length: 15 }, (_, i) => `[Word ${i + 1}]`);
     const secs = Math.min(Math.max(parseInt(d.secs, 10) || 0, 0), 600);
     body = eyebrow + heading() + `<div class="body"><div class="fit"><div class="words fx d2">${ws.map(w => `<p class="word"><x-f class="fitw" data-f="words">${esc(w)}</x-f></p>`).join('')}</div></div></div>`
-      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} SECONDS</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div></div></div>` : '');
+      + (secs ? `<div class="timer fx d3"><p class="lbl">${secs} SECONDS</p><div class="track"><div class="fill" style="animation:drain ${secs}s linear both"></div><svg class="racer" style="animation-duration:${secs}s" width="120" height="100" viewBox="-110 -80 200 145">${DUCK}</svg></div></div>` : '');
   } else if (type === 'qanda') {
     let ps = String(d.prompts || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 4);
     if (!ps.length && edit) ps = ['[Prompt one?]', '[Prompt two?]', '[Prompt three?]', '[Prompt four?]'];
-    body = eyebrow + `<div class="body"><div class="fit"><div class="qa fx d1"><p class="qa-big">Q<span>&amp;</span>A</p>${tile('chat', ['#FFD166', '#0D3B44'], 150, 90)}</div>${ps.length ? `<div class="prompts fx d2">${ps.map(p => `<p><x-f data-f="prompts">“${esc(p.replace(/^[“"]|[”"]$/g, ''))}”</x-f></p>`).join('')}</div>` : ''}</div></div>
+    body = eyebrow + `<div class="body"><div class="fit"><div class="qa fx d1"><p class="qa-big">Q<span>&amp;</span>A</p>${tile('chat', ['#FFD23F', '#0B2F4A'], 150, 90)}</div>${ps.length ? `<div class="prompts fx d2">${ps.map(p => `<p><x-f data-f="prompts">“${esc(p.replace(/^[“"]|[”"]$/g, ''))}”</x-f></p>`).join('')}</div>` : ''}</div></div>
 <p class="sticker"><x-f data-f="sticker">${esc(d.sticker || (/^week/i.test(week) ? `HAVE A GREAT ${week.toUpperCase()}!` : 'HAVE A GREAT WEEK!'))}</x-f></p>`;
   }
-  return `<section class="${theme} ${type}">${art(theme)}<div class="topbar"><p class="live">● LIVE · ${esc(week.toUpperCase())}</p><p>POD C · KICK OFF HUDDLE</p><p>${esc(date.toUpperCase())}</p></div>${body}</section>`;
+  return `<section class="${theme} ${type}">${art(theme, type)}<div class="topbar"><p class="live">● LIVE · ${esc(week.toUpperCase())}</p><p>POD C · KICK OFF HUDDLE</p><p>${esc(date.toUpperCase())}</p></div>${body}</section>`;
 }
 
 let deckSheet;
@@ -296,6 +297,40 @@ class HuddleSlide extends HTMLElement {
     this.stage.innerHTML = html;
     this.scale();
     this.fit();
+    if (moving) this.play(slide);
+  }
+  play(slide) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    this.stage.querySelectorAll('.num x-f').forEach(el => {
+      const full = el.textContent, m = /[\d,]*\.?\d+/.exec(full);
+      if (!m) return;
+      const end = parseFloat(m[0].replace(/,/g, '')), dp = (m[0].split('.')[1] || '').length, commas = m[0].includes(',');
+      const began = performance.now() + 350;
+      const tick = now => {
+        if (!el.isConnected) return;
+        const t = Math.min(Math.max((now - began) / 1100, 0), 1), v = (end * (1 - Math.pow(1 - t, 3))).toFixed(dp);
+        el.textContent = t < 1 ? full.replace(m[0], commas ? Number(v).toLocaleString('en-AU', { minimumFractionDigits: dp }) : v) : full;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      tick(performance.now());
+    });
+    const fill = this.stage.querySelector('.timer .fill');
+    if (fill) fill.addEventListener('animationend', () => this.splash(70));
+    if (slide.type === 'cover' || slide.type === 'qanda') { const sec = this.stage.firstElementChild; setTimeout(() => sec.isConnected && this.splash(60), 700); }
+  }
+  splash(count) {
+    const sec = this.stage.firstElementChild;
+    if (!sec || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const box = document.createElement('div');
+    box.className = 'splash';
+    const colours = [POOL.sun, POOL.red, POOL.blue, POOL.orange, '#FFFFFF', '#5DB9C2'];
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('i'), a = Math.random() * Math.PI, far = 350 + Math.random() * 750;
+      b.style.cssText = `--x:${(Math.cos(a) * far * 1.2).toFixed(0)}px;--y:${(-Math.sin(a) * far - 150).toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;width:${14 + Math.random() * 22}px;height:${14 + Math.random() * 14}px;background:${colours[i % 6]};animation-delay:${(Math.random() * .15).toFixed(2)}s`;
+      box.append(b);
+    }
+    sec.append(box);
+    setTimeout(() => box.remove(), 2600);
   }
   fit() {
     const sec = this.stage.firstElementChild;
@@ -322,7 +357,7 @@ class HuddleSlide extends HTMLElement {
   }
   step() {
     const next = this.stage.querySelector('.fragment:not(.visible)');
-    if (next) next.classList.add('visible');
+    if (next) { next.classList.add('visible'); if (next.classList.contains('go')) this.splash(110); }
     return !!next;
   }
 }

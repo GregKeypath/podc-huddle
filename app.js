@@ -535,10 +535,12 @@ function player(list, ctx, opts) {
   let i = Math.max(0, Math.min(opts.start || 0, list.length - 1)), idle;
   const box = document.createElement('div');
   box.id = 'show';
-  box.innerHTML = `<huddle-slide></huddle-slide><div class="ctl"><button data-p="prev" aria-label="Previous slide">←</button><span></span><button data-p="next" aria-label="Next slide">→</button><button data-p="full">Full screen</button>${opts.exit ? '<button data-p="exit">Exit</button>' : ''}</div>`;
+  box.innerHTML = `<huddle-slide></huddle-slide><div class="wipe"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 0 q-10 8.33 0 16.66 t0 16.66 t0 16.66 t0 16.66 t0 16.66 t0 16.70 H100 V0Z" fill="#87CED2"/><path d="M20 0 q-10 8.33 0 16.66 t0 16.66 t0 16.66 t0 16.66 t0 16.66 t0 16.70 H100 V0Z" fill="#5DB9C2"/></svg></div><div class="ctl"><button data-p="prev" aria-label="Previous slide">←</button><span></span><button data-p="next" aria-label="Next slide">→</button><button data-p="full">Full screen</button>${opts.exit ? '<button data-p="exit">Exit</button>' : ''}</div>`;
   document.body.append(box);
   const stage = $('huddle-slide', box);
+  let painted = 0;
   const paint = () => {
+    if (painted++) { const w = $(".wipe", box); w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; w.classList.add("go"); }
     stage.show(list[i], ctx, true);
     $('.ctl span', box).textContent = `${i + 1} of ${list.length}`;
     if (opts.changed) opts.changed(list[i].id);

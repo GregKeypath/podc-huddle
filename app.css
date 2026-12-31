@@ -80,3 +80,7 @@ dialog,dialog form{gap:14px;} dialog[open],dialog form{display:grid;}
 #points span,#points .none{font-size:14px;color:#42686D;} #clock,#pos{font-variant-numeric:tabular-nums;}
 @media (max-width:1100px){.editor{grid-template-columns:170px minmax(0,1fr) 310px;}}
 @media (max-width:800px){.editor{height:auto;display:block;} .rail ol{display:flex;overflow:auto;} .rail li{flex:0 0 150px;} .addbar{position:static;grid-template-columns:1fr 1fr;} .rail,.side{border:0;} .deck{flex-wrap:wrap;gap:4px 12px;}}
+.wipe{position:absolute;inset:0 -16vw 0 -16vw;pointer-events:none;visibility:hidden;} .wipe svg{width:100%;height:100%;display:block;}
+.wipe.go{animation:wipe .75s cubic-bezier(.45,0,.3,1) both;} @keyframes wipe{from{transform:translateX(0);visibility:visible;}99%{visibility:visible;}to{transform:translateX(105%);visibility:hidden;}}
+@media (prefers-reduced-motion:reduce){.wipe.go{animation:none;}}
+#show{overflow:hidden;}

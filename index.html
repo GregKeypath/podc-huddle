@@ -177,6 +177,50 @@ x-f.ph{opacity:.45;}
 .tk{display:flex;gap:64px;padding-right:64px;flex:none;}
 @keyframes tick2{to{transform:translateX(-50%);}}
 @media (prefers-reduced-motion:reduce){.ticker-track,.fx,.ico,.word,.ag-row,.sticker{animation:none!important;}}
+/* 2027: Aqua Splash, pool party */
+:host{--ink:#0B2F4A;--violet:#1D62B5;--grape:#5DB9C2;--coral:#E8405A;--sun:#FFD23F;--mint:#87CED2;background:#D8F1F2;}
+section.dark{background:linear-gradient(170deg,#E9F9F9 0%,#B4E3E5 45%,#87CED2 100%);}
+section.deep{background:linear-gradient(170deg,#15709A 0%,#0F4A73 50%,#0B2F4A 100%);color:#fff;}
+section.lav{background:linear-gradient(170deg,#FFFFFF 0%,#D3EFF0 100%);}
+section.mintbg{background:linear-gradient(170deg,#FFFFFF 0%,#DDF6F3 100%);}
+section.skybg{background:linear-gradient(170deg,#FFFFFF 0%,#DCEDFA 100%);}
+section.sunbg{background:linear-gradient(170deg,#FFFDF2 0%,#FFF0B8 100%);}
+section.peach{background:linear-gradient(170deg,#FFFBF7 0%,#FFE0D3 100%);}
+.topbar p{color:#1F5468;} .topbar .live{color:#B3123D;}
+.deep .topbar p{color:#CDEDEE;} .deep .topbar .live,.deep .eyebrow{color:var(--sun);}
+h2 .acc,.dark h2 .acc,.cover-title .n,.meta .v.sunc,.ag-n,.stat .hl{color:#D11F4B;}
+.deep h2 .acc{color:var(--sun);}
+.stat.f-violet .y,.stat.f-coral .y{color:var(--sun);}
+.qa-big span{color:#D11F4B;} .deep .qa-big{color:#fff;} .deep .timer .lbl{color:var(--sun);}
+.card.f-mint .acc2{color:var(--violet);}
+.card{border-radius:44px;box-shadow:inset 0 7px 0 rgba(255,255,255,.38),inset 0 -9px 0 rgba(11,47,74,.09),0 18px 36px rgba(11,47,74,.16);}
+.dark .card{box-shadow:inset 0 7px 0 rgba(255,255,255,.38),inset 0 -9px 0 rgba(11,47,74,.09),0 18px 36px rgba(11,47,74,.2);}
+.word{border-radius:999px;box-shadow:inset 0 -7px 0 rgba(11,47,74,.08),0 12px 24px rgba(11,47,74,.16);}
+.word:nth-child(5n+1){background:var(--sun);} .word:nth-child(5n+3){background:var(--violet);color:#fff;} .word:nth-child(5n+5){background:var(--coral);color:#fff;}
+.banner{border-radius:999px;padding:22px 52px;}
+.ico,.intro .ico,.qwrap .ico,.ag-row .ico{border-radius:46% 54% 52% 48%/54% 46% 54% 46%;}
+.countdown .cd{border-radius:999px;} .countdown .cd:nth-child(1){background:var(--violet);color:#fff;} .countdown .cd:nth-child(2){background:var(--sun);color:var(--ink);} .countdown .cd:nth-child(3){background:var(--mint);color:var(--ink);}
+.timer .track{position:relative;overflow:visible;background:rgba(255,255,255,.75);}
+.timer .racer{position:absolute;left:0;bottom:4px;transform:translateX(-50%);animation:race linear both;}
+.still .timer .racer{left:100%;} .still .timer .fill{transform:none;}
+@keyframes race{from{left:100%;}to{left:0;}}
+.art .sway{animation:sway 4.5s ease-in-out infinite;} .art .late{animation-delay:-2s;animation-duration:6s;}
+@keyframes sway{0%,100%{transform:translateY(-7px) rotate(-6deg);}50%{transform:translateY(9px) rotate(6deg);}}
+.art .spin{animation:ball 9s ease-in-out infinite;}
+@keyframes ball{0%,100%{transform:translateY(-16px) rotate(-70deg);}50%{transform:translateY(22px) rotate(110deg);}}
+.art .wv{animation:wv 7s linear infinite;} .art .wv.slow{animation-duration:12s;animation-direction:reverse;}
+@keyframes wv{to{transform:translateX(240px);}}
+.art .bub{animation:bub linear infinite;}
+@keyframes bub{0%{transform:translateY(330px);opacity:0;}15%{opacity:1;}85%{opacity:1;}100%{transform:translateY(-560px);opacity:0;}}
+.art .shine path{animation:shine 5s ease-in-out infinite;} .art .shine path:nth-child(2n){animation-delay:-2.5s;}
+@keyframes shine{50%{opacity:.25;}}
+.ico svg{animation:wiggle 5s ease-in-out 2s infinite;} .card:nth-child(2) .ico svg{animation-delay:2.4s;} .card:nth-child(3) .ico svg{animation-delay:2.8s;} .card:nth-child(4) .ico svg{animation-delay:3.2s;}
+@keyframes wiggle{0%,22%,100%{transform:rotate(0) scale(1);}4%{transform:rotate(-16deg) scale(1.15);}9%{transform:rotate(14deg) scale(1.15);}14%{transform:rotate(-8deg) scale(1.08);}}
+.splash{position:absolute;left:50%;bottom:120px;z-index:5;pointer-events:none;}
+.splash i{position:absolute;border-radius:999px;animation:toss 2.1s cubic-bezier(.15,.7,.4,1) both;}
+@keyframes toss{0%{transform:translate(0,0) rotate(0);opacity:1;}45%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1;}100%{transform:translate(calc(var(--x)*1.15),calc(var(--y) + 900px)) rotate(calc(var(--r)*2));opacity:0;}}
+@media (prefers-reduced-motion:reduce){.art *,.ico svg{animation:none!important;}}
+
 </style>
 </head>
 <body>
